@@ -1,0 +1,133 @@
+project:
+  name: "Retail Stock Health & Buying Review Dashboard"
+  currency: "AED"
+  random_seed: 42
+  target_sku_count: 8000
+  snapshot_months: 12
+  as_of_date: "2026-12-31"
+
+brands:
+  - brand_id: "BRD_MC"
+    brand_name: "Maison Classic"
+    segment: "Men's & Women's Tailoring"
+    target_gmroi: 2.8
+    target_str_pct: 68.0
+    overbuy_factor: 1.02       # Disciplined buying
+    price_multiplier: 1.25
+  - brand_id: "BRD_UO"
+    brand_name: "Urban One"
+    segment: "Contemporary Casual"
+    target_gmroi: 2.4
+    target_str_pct: 62.0
+    overbuy_factor: 1.38       # Poor-performing brand: heavy overbuying & slow STR
+    price_multiplier: 0.90
+  - brand_id: "BRD_JL"
+    brand_name: "Junior Line"
+    segment: "Kids' Lifestyle"
+    target_gmroi: 2.6
+    target_str_pct: 65.0
+    overbuy_factor: 1.12       # Moderate seasonal sensitivity
+    price_multiplier: 0.75
+
+seasons:
+  - season_id: "SS25"
+    season_name: "Spring/Summer 2025"
+    start_date: "2025-01-01"
+    end_date: "2025-06-30"
+    age_status: "Aged_Legacy"
+  - season_id: "FW25"
+    season_name: "Fall/Winter 2025"
+    start_date: "2025-07-01"
+    end_date: "2025-12-31"
+    age_status: "Aged_Carryover"
+  - season_id: "SS26"
+    season_name: "Spring/Summer 2026"
+    start_date: "2026-01-01"
+    end_date: "2026-06-30"
+    age_status: "Mid_Season"
+  - season_id: "FW26"
+    season_name: "Fall/Winter 2026"
+    start_date: "2026-07-01"
+    end_date: "2026-12-31"
+    age_status: "Current"
+
+categories:
+  - category: "Tops & Shirts"
+    sku_share: 0.35
+    base_cost_aed: 95.0
+    markup_multiple: 3.4
+    size_system: "APPAREL"
+  - category: "Trousers & Denim"
+    sku_share: 0.25
+    base_cost_aed: 125.0
+    markup_multiple: 3.3
+    size_system: "APPAREL"
+  - category: "Outerwear & Tailoring"
+    sku_share: 0.15
+    base_cost_aed: 260.0
+    markup_multiple: 3.6
+    size_system: "APPAREL"
+  - category: "Footwear"
+    sku_share: 0.15
+    base_cost_aed: 175.0
+    markup_multiple: 3.2
+    size_system: "FOOTWEAR"
+  - category: "Accessories"
+    sku_share: 0.10
+    base_cost_aed: 65.0
+    markup_multiple: 3.8
+    size_system: "ONE_SIZE"
+
+size_curves:
+  APPAREL:
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"]
+    core_sizes: ["M", "L"]
+    buy_weights: [0.10, 0.18, 0.24, 0.24, 0.15, 0.09]
+    demand_weights: [0.06, 0.16, 0.31, 0.30, 0.12, 0.05]   # Core M/L sell faster -> size-curve imbalance
+  FOOTWEAR:
+    sizes: ["EU 39", "EU 40", "EU 41", "EU 42", "EU 43", "EU 44", "EU 45"]
+    core_sizes: ["EU 41", "EU 42", "EU 43"]
+    buy_weights: [0.08, 0.13, 0.18, 0.22, 0.19, 0.12, 0.08]
+    demand_weights: [0.05, 0.11, 0.21, 0.27, 0.22, 0.09, 0.05]
+  ONE_SIZE:
+    sizes: ["OS"]
+    core_sizes: ["OS"]
+    buy_weights: [1.0]
+    demand_weights: [1.0]
+
+network:
+  warehouses:
+    - location_id: "3PL_DXB_01"
+      location_name: "Dubai South 3PL Hub"
+      emirate: "Dubai"
+      tier: "3PL_Main"
+    - location_id: "3PL_AUH_02"
+      location_name: "Abu Dhabi KEZAD 3PL"
+      emirate: "Abu Dhabi"
+      tier: "3PL_Regional"
+  store_count: 25
+  emirate_distribution:
+    Dubai: 12
+    Abu Dhabi: 7
+    Sharjah: 3
+    Ras Al Khaimah: 2
+    Al Ain: 1
+  high_damage_stores: ["STR_04", "STR_11", "STR_19"]   # Trigger handling/storage review
+
+anomalies:
+  missing_cost_rate: 0.015       # 1.5% missing unit costs to impute in data_cleaner.py
+  negative_stock_rate: 0.008     # 0.8% negative on-hand rows to quarantine/reconcile
+  duplicate_row_rate: 0.005      # 0.5% duplicate receipt/transfer rows
+
+rules:
+  aging_bands:
+    fresh_max_days: 90
+    mid_max_days: 180
+  inactive_days_threshold: 60
+  wos_overstock_threshold: 20.0
+  wos_understock_threshold: 4.0
+  markdown_tiers:
+    slow_stage_1_pct: 0.30
+    slow_stage_2_pct: 0.50
+    dead_clearance_pct: 0.60
+    damaged_salvage_recovery_pct: 0.20
