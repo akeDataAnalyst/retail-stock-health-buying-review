@@ -1,4 +1,5 @@
 # Retail Stock Health & Buying Review
+[![Live Demo](https://img.shields.io/badge/Streamlit-Live%20Demo-brightgreen)](https://retail-stock-health-buying-review-gzynzjowwmya7ffm9zj2xh.streamlit.app/)
 
 An end-to-end fashion retail inventory control, stock-health diagnostics, and commercial buying review pipeline built in Python, PyArrow, Plotly, Streamlit, and Pytest. Designed for multi-brand, multi-season apparel operations across 25 UAE retail stores and 2 3PL distribution hubs (8,000 SKUs across 4 seasons, denominated in AED).
 
